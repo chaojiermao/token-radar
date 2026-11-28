@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="pulse" aria-hidden="true"></span>
+    <div><h1>TOKEN RADAR</h1><p class="sub">Pre-token protocols, ranked by what a token would be worth if the protocol's record stayed as it is.</p></div>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<nav class="views" aria-label="Views">
+  <button data-view="board" class="active">Board</button>
+  <button data-view="method">Methodology</button>
+  <button data-view="calibration">Calibration set</button>
+</nav>
+
+<section id="view-board" class="view">
+  <div class="controls">
+    <label>Search <input id="q" type="search" placeholder="protocol name or slug" autocomplete="off"></label>
+    <label>Category <select id="f-cat"><option value="">All categories</option></select></label>
+    <label>Chain <select id="f-chain"><option value="">All chains</option></select></label>
+    <label>TVL <select id="f-band">
+      <option value="">Any size</option>
+      <option value="b">$1B and up</option>
+      <option value="h">$100M – $1B</option>
+      <option value="m">$50M – $100M</option>
+      <option value="s">Under $50M</option>
+    </select></label>
+    <label class="check"><input id="f-watch" type="checkbox"> Watchlist only</label>
+    <label>Sort <select id="f-sort">
+      <option value="rank">Implied value (rank)</option>
+      <option value="tvl">TVL</option>
+      <option value="chg">7-day change</option>
+      <option value="age">Longest tokenless</option>
+    </select></label>
+  </div>
+  <p class="count" id="count"></p>
+  <div class="topchart" id="topchart" aria-label="Top 10 protocols by implied value"></div>
+  <div class="tablewrap">
+  <table id="board">
+    <thead><tr>
+      <th data-k="rank">#</th><th data-k="name">Protocol</th><th data-k="cat">Category</th>
+      <th>Chains</th><th data-k="tvl">TVL</th><th data-k="chg">7d</th>
+      <th data-k="imp">Implied value</th><th>Confidence</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <p class="hint">Click any row for the protocol's detail view: its snapshot figures, the model's factor breakdown and its farm plan.</p>
+  <article id="detail" class="detail" hidden></article>
+</section>
+
+<section id="view-method" class="view" hidden>
+  <h2>How the radar prices a token that does not exist yet</h2>
+  <div class="method">
+    <p>The snapshot carries no prices for these protocols, because it records no token for them. So the radar prices them the way a market would: it looks at the protocols that <em>do</em> record a token, and asks what the market paid for each dollar of TVL.</p>
+    <p><strong>1. Calibrate on the market.</strong> For every protocol that records a token with a market cap above zero, the ratio market cap / TVL is an observed multiple. The radar takes the median multiple per category — Lending, Dexs, RWA and the rest — and falls back to the global median (all tokened protocols) where a category has fewer than three tokened peers. The full table is below; nothing is a hardcoded name.</p>
+    <p><strong>2. Base value.</strong> A tokenless protocol's base implied value is its TVL times its category's median multiple.</p>
+    <p><strong>3. Three bounded adjustments, all from the protocol's own record.</strong> Momentum: the 7-day TVL change moves the value, clamped to ×0.70–×1.40, so one wild week cannot decide a rank. Maturity: the longer a protocol has run with no token, the larger its tokenless track record, worth up to ×1.15. Reach: each extra chain adds ×1.02, capped at ×1.10.</p>
+    <p><strong>4. Rank.</strong> Implied value, highest first. The board covers every protocol on the snapshot's watchlist, plus the largest tokenless protocols below its floor. Protocols whose token already trades are never ranked; they are the calibration set, shown at their market values.</p>
+    <p class="warn">An implied value is the radar's own claim about what a token would be worth if the protocol's record stayed as it is. It does not predict whether or when a token is issued, and a protocol the snapshot records as tokenless may still have a token its record does not carry.</p>
+  </div>
+  <h3>Calibration: observed mcap / TVL multiples</h3>
+  <table id="cal"><thead><tr><th>Category</th><th>Tokened peers</th><th>Median</th><th>Q1</th><th>Q3</th><th>Multiple used</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section id="view-calibration" class="view" hidden>
+  <h2>The calibration set — protocols whose token already trades</h2>
+  <p>These are the market's own values. They priced the model: each row's market cap / TVL is one observation of what a token is worth per dollar of TVL. They are never ranked on the board.</p>
+  <table id="live"><thead><tr><th>Protocol</th><th>Category</th><th>Chains</th><th>TVL</th><th>Market cap</th><th>mcap / TVL</th><th>7d</th></tr></thead><tbody></tbody></table>
+</section>
+
+<footer>
+  <p id="foot"></p>
+  <p>Source: DefiLlama protocols, snapshot <span id="asof"></span>. The board is the entry's own claim, never make.fun's. Farming a protocol carries risk: smart-contract risk, price risk and no guarantee of any token.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
